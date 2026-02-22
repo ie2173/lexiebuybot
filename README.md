@@ -71,19 +71,54 @@ solana-keygen pubkey ~/.config/solana/id.json
 # Your private key is the base58 string in that file
 ```
 
-### Build and Run
+### Build and Install
 
 ```bash
-# Build the project
+# Build the project (release)
 cargo build --release
 
-# Run the bot
-cargo run --release
+# Or install the binary locally (adds to your cargo bin)
+cargo install --path .
 ```
 
-Or for development with more detailed logs:
+### CLI Usage
+
+This project exposes a CLI binary named `lexieBuyBot` (see `Cargo.toml`). Use the subcommands and flags below to control the bot.
+
+- Start the bot (normal):
 ```bash
-RUST_LOG=debug cargo run
+# from the repository root (release binary)
+./target/release/lexieBuyBot start
+```
+
+- Start in dry-run mode, override interval and run once:
+```bash
+./target/release/lexieBuyBot start --dry-run --interval 30 --once
+```
+
+- Interactive setup to create/update the `.env` file:
+```bash
+./target/release/lexieBuyBot setup --env-file ./config.env
+```
+
+- Show current status (balances, config):
+```bash
+./target/release/lexieBuyBot status
+```
+
+- Stop a running background instance (best-effort):
+```bash
+./target/release/lexieBuyBot stop
+```
+
+Global flags:
+
+- `--env-file <path>` (default: `.env`) — path to your environment file
+- `--silent` / `-s` — suppress all log output
+
+For development with debug logs you can run:
+```bash
+RUST_LOG=debug cargo run -- start --dry-run
 ```
 
 ## ⚙️ Configuration
@@ -164,20 +199,31 @@ The Meteora DEX swap functionality is **not fully implemented**. You need to:
 - [ ] CLI for interactive setup
 - [ ] Background service mode
 
-## 🏃 Running the Bot
+## 🏃 Running the Bot (CLI)
 
-### Normal Operation
+Use the `start` subcommand to run the bot. Examples:
 
+- Start normally (release binary):
 ```bash
-cargo run --release
+./target/release/lexieBuyBot start
 ```
 
-The bot will:
-1. Load configuration
-2. Initialize all components
+- Start in dry-run mode with debug logging:
+```bash
+RUST_LOG=debug ./target/release/lexieBuyBot start --dry-run
+```
+
+- Start once and exit (single cycle):
+```bash
+./target/release/lexieBuyBot start --once
+```
+
+The `start` command will:
+1. Load configuration from the `.env` file (or the `--env-file` path)
+2. Initialize components (RPC client, wallet, trackers)
 3. Check balances
-4. Execute first buy immediately
-5. Continue buying at scheduled intervals
+4. Execute a buy cycle (or simulate when `--dry-run`)
+5. Loop at the configured `INTERVAL_MINUTES` unless `--once` is used
 
 ### Testing
 
@@ -185,31 +231,27 @@ The bot will:
 # Run tests
 cargo test
 
-# Run with debug logging
-RUST_LOG=debug cargo run
+# Run the CLI in development mode
+RUST_LOG=debug cargo run -- start --dry-run
 ```
 
 ### Background Operation
 
-On Linux/Mac:
+Run the release binary in a detached session (screen/tmux) or use `nohup` / service manager.
+
+Examples:
+
 ```bash
-# Using screen
-screen -S buy-bot
-cargo run --release
-# Press Ctrl+A, then D to detach
-
-# Using tmux
+# Detach with tmux
 tmux new -s buy-bot
-cargo run --release
-# Press Ctrl+B, then D to detach
+./target/release/lexieBuyBot start
+# detach with Ctrl+B, D
 
-# Using nohup
-nohup cargo run --release > bot.log 2>&1 &
+# Or use nohup
+nohup ./target/release/lexieBuyBot start > bot.log 2>&1 &
 ```
 
-On Windows:
-- Run in a separate terminal window
-- Or use Windows Task Scheduler for true background operation
+On Windows: run the `lexieBuyBot` binary in its own PowerShell window or use Task Scheduler.
 
 ## 📝 Logging
 
