@@ -1,3 +1,27 @@
+# Rust / Cargo
+/target/
+**/target/
+/**/target/
+
+# Ignore environment files and runtime artifacts
+.env
+.env.local
+.lexieBuyBot.pid
+
+# OS
+.DS_Store
+
+# Editor directories
+.vscode/
+.idea/
+
+# Secrets / keys
+*.pem
+*.key
+
+# Other
+node_modules/
+dist/
 .env
 Cargo.lock
 target/
