@@ -98,6 +98,7 @@ lexieBuyBot start
 ```
 
 Useful variants:
+
 - Dry-run (no real transactions):
 
 ```bash
