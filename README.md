@@ -36,16 +36,19 @@ The bot continues until the available balance (after reserve) is too small for a
 ### Installation
 
 1. Clone or download this repository:
+
 ```bash
 cd solana-buy-bot
 ```
 
 2. Copy the example environment file:
+
 ```bash
 cp .env.example .env
 ```
 
 3. Edit `.env` with your configuration:
+
 ```bash
 # Required: Your wallet's private key (base58 encoded)
 PRIVATE_KEY=your_private_key_here
@@ -61,10 +64,12 @@ SOLANA_RPC_URL=https://your-rpc-url.com
 **⚠️ SECURITY WARNING**: Never share your private key or commit it to git!
 
 From Phantom/Solflare:
+
 1. Export your private key (it will be in base58 format)
 2. Paste it into the `.env` file
 
 From Solana CLI:
+
 ```bash
 # If you have a Solana keypair file
 solana-keygen pubkey ~/.config/solana/id.json
@@ -81,32 +86,77 @@ cargo build --release
 cargo install --path .
 ```
 
+### Install Globally (make `lexiebuybot` available)
+
+You can install the CLI so the command is available system-wide as `lexiebuybot`.
+
+Recommended (uses Cargo):
+
+```bash
+# Installs the binary to ~/.cargo/bin (make sure this is in your PATH)
+cargo install --path .
+
+# Verify the binary location (should be in $HOME/.cargo/bin)
+which lexieBuyBot || echo "$HOME/.cargo/bin/lexieBuyBot"
+```
+
+If the installed binary name is `lexieBuyBot` (CamelCase) and you prefer the lowercase
+command `lexiebuybot`, create a symlink into a directory on your PATH (macOS example uses /usr/local/bin):
+
+```bash
+# Create a lowercase alias for convenience (may require sudo)
+sudo ln -s "$HOME/.cargo/bin/lexieBuyBot" /usr/local/bin/lexiebuybot
+
+# Now you can run:
+lexiebuybot start --dry-run
+```
+
+Alternative (copy release binary):
+
+```bash
+# Build release binary and copy to /usr/local/bin
+cargo build --release
+sudo cp target/release/lexieBuyBot /usr/local/bin/lexiebuybot
+sudo chmod +x /usr/local/bin/lexiebuybot
+```
+
+Notes:
+
+- Ensure `~/.cargo/bin` is on your PATH (add `export PATH="$HOME/.cargo/bin:$PATH"` to your shell profile).
+- If you prefer not to use `sudo`, you can add `~/.cargo/bin` to your PATH and invoke the binary directly as `lexieBuyBot`.
+- Creating a symlink or copying the binary is a local machine operation; CI/CD or deployment systems may require different install steps.
+
 ### CLI Usage
 
 This project exposes a CLI binary named `lexieBuyBot` (see `Cargo.toml`). Use the subcommands and flags below to control the bot.
 
 - Start the bot (normal):
+
 ```bash
 # from the repository root (release binary)
 ./target/release/lexieBuyBot start
 ```
 
 - Start in dry-run mode, override interval and run once:
+
 ```bash
 ./target/release/lexieBuyBot start --dry-run --interval 30 --once
 ```
 
 - Interactive setup to create/update the `.env` file:
+
 ```bash
 ./target/release/lexieBuyBot setup --env-file ./config.env
 ```
 
 - Show current status (balances, config):
+
 ```bash
 ./target/release/lexieBuyBot status
 ```
 
 - Stop a running background instance (best-effort):
+
 ```bash
 ./target/release/lexieBuyBot stop
 ```
@@ -117,6 +167,7 @@ Global flags:
 - `--silent` / `-s` — suppress all log output
 
 For development with debug logs you can run:
+
 ```bash
 RUST_LOG=debug cargo run -- start --dry-run
 ```
@@ -125,17 +176,17 @@ RUST_LOG=debug cargo run -- start --dry-run
 
 All configuration is done via environment variables in `.env`:
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `SOLANA_RPC_URL` | `https://api.mainnet-beta.solana.com` | Solana RPC endpoint |
-| `PRIVATE_KEY` | (required) | Your wallet's private key (base58) |
-| `LEXIE_TOKEN_ADDRESS` | `TBnNgpq4YZk3p3pMeXpBCPfJH9Bn25v3UahMCr6cyai` | Token to buy |
-| `METEORA_POOL_ADDRESS` | `H9bq9tEJ4KFm64RdTspfm7Z6Kg8yHkijKxBF8erBbQwM` | Meteora pool address |
-| `INTERVAL_MINUTES` | `60` | Minutes between buy attempts |
-| `MIN_SOL_RESERVE` | `0.05` | Minimum SOL to keep for fees |
-| `MAX_SLIPPAGE_BPS` | `100` | Max slippage in basis points (100 = 1%) |
-| `PRIORITY_FEE_LAMPORTS` | `1000` | Priority fee for transactions |
-| `RUST_LOG` | `info` | Log level (info, debug, warn, error) |
+| Variable                | Default                                        | Description                             |
+| ----------------------- | ---------------------------------------------- | --------------------------------------- |
+| `SOLANA_RPC_URL`        | `https://api.mainnet-beta.solana.com`          | Solana RPC endpoint                     |
+| `PRIVATE_KEY`           | (required)                                     | Your wallet's private key (base58)      |
+| `LEXIE_TOKEN_ADDRESS`   | `TBnNgpq4YZk3p3pMeXpBCPfJH9Bn25v3UahMCr6cyai`  | Token to buy                            |
+| `METEORA_POOL_ADDRESS`  | `H9bq9tEJ4KFm64RdTspfm7Z6Kg8yHkijKxBF8erBbQwM` | Meteora pool address                    |
+| `INTERVAL_MINUTES`      | `60`                                           | Minutes between buy attempts            |
+| `MIN_SOL_RESERVE`       | `0.05`                                         | Minimum SOL to keep for fees            |
+| `MAX_SLIPPAGE_BPS`      | `100`                                          | Max slippage in basis points (100 = 1%) |
+| `PRIORITY_FEE_LAMPORTS` | `1000`                                         | Priority fee for transactions           |
+| `RUST_LOG`              | `info`                                         | Log level (info, debug, warn, error)    |
 
 ## 🚧 Implementation Status
 
@@ -159,6 +210,7 @@ The Meteora DEX swap functionality is **not fully implemented**. You need to:
    - Understand the instruction format (check Meteora docs or SDK)
 
 2. **Implement Swap Instruction** in `src/dex_handler.rs`:
+
    ```rust
    fn build_meteora_swap_instruction(
        &self,
@@ -204,21 +256,25 @@ The Meteora DEX swap functionality is **not fully implemented**. You need to:
 Use the `start` subcommand to run the bot. Examples:
 
 - Start normally (release binary):
+
 ```bash
 ./target/release/lexieBuyBot start
 ```
 
 - Start in dry-run mode with debug logging:
+
 ```bash
 RUST_LOG=debug ./target/release/lexieBuyBot start --dry-run
 ```
 
 - Start once and exit (single cycle):
+
 ```bash
 ./target/release/lexieBuyBot start --once
 ```
 
 The `start` command will:
+
 1. Load configuration from the `.env` file (or the `--env-file` path)
 2. Initialize components (RPC client, wallet, trackers)
 3. Check balances
@@ -287,19 +343,23 @@ LEXIE Balance: 1250.5 tokens
 ## 🐛 Troubleshooting
 
 ### "Failed to load configuration"
+
 - Check that `.env` file exists
 - Verify all required variables are set
 - Ensure `PRIVATE_KEY` is valid base58
 
 ### "Insufficient SOL balance"
+
 - Your balance is below `MIN_SOL_RESERVE`
 - Add more SOL to your wallet
 
 ### "Meteora swap instruction not implemented"
+
 - Expected until you complete the Meteora integration
 - See "Implementation Status" section above
 
 ### RPC rate limiting
+
 - Switch to a paid RPC provider (Helius, QuickNode, etc.)
 - Increase `INTERVAL_MINUTES` to reduce request frequency
 
@@ -333,11 +393,12 @@ When sharing this bot with others, consider:
 
 ## ⚖️ License
 
-This is a personal trading bot. Use at your own risk. 
+This is a personal trading bot. Use at your own risk.
 
 ## ⚠️ Disclaimer
 
 This bot is for educational purposes. Trading cryptocurrencies involves risk. Always:
+
 - Test thoroughly before using real funds
 - Understand the code before running it
 - Never invest more than you can afford to lose
